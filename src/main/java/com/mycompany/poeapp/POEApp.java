@@ -87,10 +87,10 @@ public class POEApp {
                     for (int i = 0; i < numMessages; i++) {
                         JOptionPane.showMessageDialog(null, "Entering details for Message " + (i + 1));
 
-                        String recipient = JOptionPane.showInputDialog("Enter recipient number (must start with + and 12 characters): ");
+                        String recipient = JOptionPane.showInputDialog("Enter recipient number (must start with +27 and 12 characters): ");
                         String messageText = JOptionPane.showInputDialog("Enter your message (max 250 characters): ");
 
-                        messageSystem.createAndHandleMessage(recipient, messageText, i + 1);
+                        messageSystem.createAndHandleMessage(true, recipient, messageText, i + 1, "1");
                     }
 
                     JOptionPane.showMessageDialog(null, "Total messages sent: " + messageSystem.returnTotalMessages());
