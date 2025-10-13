@@ -14,21 +14,26 @@ import java.io.IOException;
  */
 public class Message {
 
-    // Keeps track of total messages sent
+    // Variable to track total messages sent
     private int totalMessages = 0;
 
-    // === Check that Message ID is not more than 10 characters ===
+    // ArrayList to keep messages in memory (for printMessages)
+    private ArrayList<String> sentMessages = new ArrayList<>();
+
+    // === Boolean: checkMessageID() ===
+    // Ensures that the message ID is not more than 10 characters
     public boolean checkMessageID(String messageID) {
         return messageID.length() <= 10;
     }
 
-    // === Check that the recipient number starts with + and is 12 characters long (e.g. +27712345678) ===
+    // === Int (but returns boolean): checkRecipientCell() ===
+    // Ensures the cell number starts with '+' and is 12 characters long
     public boolean checkRecipientCell(String recipient) {
         return recipient.startsWith("+") && recipient.length() == 12;
     }
 
-    // === Create the Message Hash ===
-    // Format example: 12:1:HIMIT
+    // === String: createMessageHash() ===
+    // Creates and returns the message hash using string manipulation
     public String createMessageHash(String messageID, int messageNum, String message) {
         String[] words = message.split(" ");
         String firstWord = words[0];
@@ -37,8 +42,9 @@ public class Message {
         return firstTwoDigits + ":" + messageNum + ":" + firstWord.toUpperCase() + lastWord.toUpperCase();
     }
 
-    // === Let the user choose what to do with the message ===
-    public String sendMessageOption() {
+    // === String: SentMessage() ===
+    // Allows user to choose if they want to send, store, or disregard the message
+    public String SentMessage() {
         String choice = JOptionPane.showInputDialog(
             "Choose an option:\n1) Send Message\n2) Disregard Message\n3) Store Message"
         );
@@ -50,7 +56,7 @@ public class Message {
                 totalMessages++;
                 return "Message successfully sent.";
             case "2":
-                return "Press 0 to delete message.";
+                return "Message disregarded.";
             case "3":
                 return "Message successfully stored.";
             default:
@@ -58,55 +64,27 @@ public class Message {
         }
     }
 
-    // === Create and handle a new message ===
-    public void createAndHandleMessage(String recipient, String messageText, int messageNum) {
-        // Generate random 10-digit Message ID
-        String messageID = String.valueOf(1000000000 + new Random().nextInt(900000000));
-
-        // Validate Message ID
-        if (!checkMessageID(messageID)) {
-            JOptionPane.showMessageDialog(null, "Message ID is too long!");
-            return;
-        }
-
-        // Validate recipient
-        if (!checkRecipientCell(recipient)) {
-            JOptionPane.showMessageDialog(null,
-                "Cell phone number is incorrectly formatted or does not contain an international code. " +
-                "Please correct the number and try again.");
-            return;
-        }
-
-        // Validate message length
-        if (messageText.length() > 250) {
-            int diff = messageText.length() - 250;
-            JOptionPane.showMessageDialog(null,
-                "Message exceeds 250 characters by " + diff + ", please reduce size.");
-            return;
-        }
-
-        // Create the message hash
-        String hash = createMessageHash(messageID, messageNum, messageText);
-
-        // Ask the user what to do
-        String status = sendMessageOption();
-
-        // Display message details
-        JOptionPane.showMessageDialog(null,
-            "Message ID: " + messageID +
-            "\nMessage Hash: " + hash +
-            "\nRecipient: " + recipient +
-            "\nMessage: " + messageText +
-            "\nStatus: " + status
-        );
-
-        // If user chose to store → save it as JSON
-        if (status.equals("Message successfully stored.")) {
-            storeMessage(messageID, recipient, messageText, hash);
+    // === String: printMessages() ===
+    // Returns all messages sent while the program is running
+    public String printMessages() {
+        if (sentMessages.isEmpty()) {
+            return "No messages sent yet.";
+        } else {
+            StringBuilder allMessages = new StringBuilder("Messages Sent:\n");
+            for (String msg : sentMessages) {
+                allMessages.append(msg).append("\n");
+            }
+            return allMessages.toString();
         }
     }
 
-    // === Store Message as JSON file ===
+    // === Int: returnTotalMessagess() ===
+    // Returns total number of messages sent
+    public int returnTotalMessagess() {
+        return totalMessages;
+    }
+
+    // === Your own method: storeMessage() ===
     // JSON storage logic created with assistance from ChatGPT (OpenAI, 2025)
     public void storeMessage(String messageID, String recipient, String message, String hash) {
         try (FileWriter writer = new FileWriter("messages.json", true)) {
@@ -121,8 +99,63 @@ public class Message {
         }
     }
 
-    // === Return total number of messages sent ===
-    public int returnTotalMessages() {
-        return totalMessages;
+    // === Main message creation and handling logic ===
+    public void createAndHandleMessage(boolean par, String recipient, String messageText, int messageNum, String string1) {
+        // Generate a random 10-digit message ID
+        String messageID = String.valueOf(1000000000 + new Random().nextInt(900000000));
+
+        // Validate message ID
+        if (!checkMessageID(messageID)) {
+            JOptionPane.showMessageDialog(null, "Message ID is too long!");
+            return;
+        }
+
+        // Validate recipient cell number
+        if (!checkRecipientCell(recipient)) {
+            JOptionPane.showMessageDialog(null,
+                "Cell number is incorrectly formatted. It must start with '+' and be 12 characters long.");
+            return;
+        }
+
+        // Validate message length
+        if (messageText.length() > 250) {
+            int diff = messageText.length() - 250;
+            JOptionPane.showMessageDialog(null,
+                "Message exceeds 250 characters by " + diff + ". Please shorten it.");
+            return;
+        }
+
+        // Create message hash
+        String hash = createMessageHash(messageID, messageNum, messageText);
+
+        // Get user choice
+        String status = SentMessage();
+
+        // Store message summary for later printing
+        if (status.equals("Message successfully sent.")) {
+            sentMessages.add("ID: " + messageID + " | To: " + recipient + " | " + messageText);
+        }
+
+        // Show message details
+        JOptionPane.showMessageDialog(null,
+            "Message ID: " + messageID +
+            "\nMessage Hash: " + hash +
+            "\nRecipient: " + recipient +
+            "\nMessage: " + messageText +
+            "\nStatus: " + status
+        );
+
+        // If user chose to store → save as JSON
+        if (status.equals("Message successfully stored.")) {
+            storeMessage(messageID, recipient, messageText, hash);
+        }
+    }
+
+    String returnTotalMessages() {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
+    String SentMessage(boolean b, String string) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
     }
 }
